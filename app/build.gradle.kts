@@ -17,11 +17,11 @@ android {
     applicationId = "app.kagem"
     minSdk = 24
     targetSdk = 36
-    versionCode = (providers.gradleProperty("code").orNull ?: "15").toInt()
-    versionName = providers.gradleProperty("name").orNull ?: "0.9.3"
+    versionCode = (providers.gradleProperty("code").orNull ?: "16").toInt()
+    versionName = providers.gradleProperty("name").orNull ?: "0.9.4"
     for (k in listOf("TMDB_KEY", "STARTER_REPOS", "STARTER_LIST", "MAKER", "CHANNEL", "CHANNEL_CODE", "GITHUB", "GITHUB_CODE", "SUPPORT", "SUPPORT_CODE", "SUPPORT2", "SUPPORT2_CODE")) buildConfigField("String", k, own(k))
     // -Pupdates=… asks another place for new versions, to try them out.
-    buildConfigField("String", "UPDATES", "\"${providers.gradleProperty("updates").orNull.orEmpty()}\"")
+    buildConfigField("String", "UPDATES", "\"${providers.gradleProperty("updates").orNull ?: own.getProperty("UPDATES", "")}\"")
     ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a,armeabi-v7a").split(",") }
   }
   signingConfigs {

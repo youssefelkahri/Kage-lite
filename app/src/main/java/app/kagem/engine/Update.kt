@@ -34,17 +34,16 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
-/** A newer version of the app, taken from the releases of its own GitHub page and put on by Android itself. Only a file signed with this app's own key is handed over. */
+/** A newer version of the app, told by a small file next to it on GitHub (about.properties, UPDATES) and put on by Android itself. Only a file signed with this app's own key is handed over. */
 object Update {
-  class News(val version: String, val url: String, val size: Long, val sha: String, private val all: List<String>) {
-    /** The points of the release in the user's letters: Arabic ones for Arabic, the others for the rest. */
-    val notes get() = notes(L.code == "ar")
-    fun notes(arabic: Boolean) = all.filter { it.any { c -> c in '\u0600'..'\u06FF' } == arabic }.take(4)
+  class News(val version: String, val url: String, val size: Long, val sha: String, private val all: Map<String, List<String>>) {
+    val notes get() = notes(L.code)
+    fun notes(lang: String) = all[lang] ?: all["en"].orEmpty()
   }
   enum class Step { None, Looking, There, Loading, Ready, Installing, Failed }
 
   /** Where the newest release is told; empty = this build does not look for one. */
-  internal var place = BuildConfig.UPDATES.ifEmpty { BuildConfig.GITHUB.substringAfter("github.com/", "").trim('/').let { if (it.isEmpty()) "" else "https://api.github.com/repos/$it/releases/latest" } }
+  internal var place = BuildConfig.UPDATES
   var step by mutableStateOf(Step.None); private set
   var news by mutableStateOf<News?>(null); private set
   var part by mutableFloatStateOf(0f); private set
@@ -78,20 +77,17 @@ object Update {
   fun later() { news?.let { Prefs.later = "${it.version}@${day()}" }; job?.cancel(); job = null; if (step == Step.Loading || step == Step.Failed) step = Step.There; shown = false; asked = false }
 
   private fun read(u: String): News? {
-    app.baseClient.newBuilder().cache(null).build().newCall(okhttp3.Request.Builder().url(u).header("Accept", "application/vnd.github+json").header("User-Agent", "Kage-Lite").build()).execute().use { r ->
+    app.baseClient.newBuilder().cache(null).build().newCall(okhttp3.Request.Builder().url(u).build()).execute().use { r ->
       if (r.code == 404) return null // Nothing was released yet.
       if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
       return parse(r.body.string())
     }
   }
-  /** Null when the release is not newer than this version, or brings no app file. */
+  /** {code, version, url, size, sha256, notes: {ar, en, fr}}, a point on each line of the notes. Null when it is not newer than this version. */
   internal fun parse(s: String, mine: String = BuildConfig.VERSION_NAME): News? {
-    val j = JSONObject(s); val v = j.optString("tag_name").trim().removePrefix("v"); if (j.optBoolean("draft") || j.optBoolean("prerelease") || !newer(v, mine)) return null
-    val all = j.optJSONArray("assets") ?: return null
-    val f = List(all.length()) { all.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk", true) && it.optString("state", "uploaded") == "uploaded" } ?: return null
-    val notes = j.optString("body").lines().map { it.trim() }.filter { it.startsWith("- ") || it.startsWith("* ") }.map { it.drop(2).replace(Regex("""\[([^]]*)]\([^)]*\)"""), "$1").replace(Regex("[*`_]{1,2}|<[^>]+>"), "").trim() }
-      .filter { it.isNotEmpty() }
-    return News(v, f.getString("browser_download_url"), f.optLong("size"), f.optString("digest").substringAfter("sha256:", ""), notes)
+    val j = JSONObject(s); val v = j.optString("version").trim(); if (!newer(v, mine)) return null
+    val n = j.optJSONObject("notes"); val notes = n?.keys()?.asSequence()?.associateWith { k -> n.optString(k).lines().map { it.trim().removePrefix("- ") }.filter { it.isNotEmpty() }.take(4) }.orEmpty()
+    return News(v, j.getString("url"), j.optLong("size"), j.optString("sha256"), notes)
   }
   internal fun newer(a: String, b: String): Boolean {
     fun p(s: String) = s.split('.', '-').map { it.toIntOrNull() ?: 0 }

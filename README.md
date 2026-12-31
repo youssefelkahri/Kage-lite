@@ -4,7 +4,7 @@
 
 تطبيق مشاهدة خفيف لأندرويد (هاتف وتابلت وتلفاز) يعمل بإضافات CloudStream. حجمه نحو 10 ميجا، ومكتوب بـ Kotlin وJetpack Compose.
 
-**[تحميل آخر نسخة (APK)](https://github.com/youssefelkahri/Kage-lite/releases/latest/download/Kage-Lite.apk)** · [كل الإصدارات](https://github.com/youssefelkahri/Kage-lite/releases) · أندرويد 7 أو أحدث، ملف واحد للهاتف والتلفاز
+**[تحميل آخر نسخة (APK)](https://github.com/youssefelkahri/kage-updates/raw/main/lite/KageLite.apk)** · أندرويد 7 أو أحدث، ملف واحد للهاتف والتلفاز
 
 **المميزات**
 
@@ -25,7 +25,7 @@
 3. اختياري: انسخ `keystore.properties.example` إلى `keystore.properties` وضع توقيعك.
 4. نفّذ `./gradlew :app:assembleRelease`
 
-إذا نشرت نسختك، فغيّر `applicationId` في `app/build.gradle.kts` واستعمل توقيعك، وضع اسمك وروابطك في `about.properties`. رابط `GITHUB` فيه هو أيضاً المكان الذي يبحث فيه التطبيق عن نسخ جديدة.
+إذا نشرت نسختك، فغيّر `applicationId` في `app/build.gradle.kts` واستعمل توقيعك، وضع اسمك وروابطك في `about.properties`. سطر `UPDATES` فيه هو المكان الذي يبحث فيه التطبيق عن نسخ جديدة: ضع ملفك أو اتركه فارغاً.
 
 ## المطوّر والدعم
 
@@ -42,7 +42,7 @@
 
 A light Android streaming app (phone, tablet, TV) that runs CloudStream extensions. About 10 MB, written in Kotlin and Jetpack Compose.
 
-**[Download the latest APK](https://github.com/youssefelkahri/Kage-lite/releases/latest/download/Kage-Lite.apk)** · [All releases](https://github.com/youssefelkahri/Kage-lite/releases) · Android 7 or newer, one file for phone and TV
+**[Download the latest APK](https://github.com/youssefelkahri/kage-updates/raw/main/lite/KageLite.apk)** · Android 7 or newer, one file for phone and TV
 
 **Features:** TMDB home page, full remote-control TV interface, extension store with automatic updates and ordering, live TV from M3U and Xtream lists with a programme guide, continue watching, subtitles, picture-in-picture, backup, updates from inside the app. Arabic, English and French.
 
@@ -55,7 +55,7 @@ A light Android streaming app (phone, tablet, TV) that runs CloudStream extensio
 3. Optional: copy `keystore.properties.example` to `keystore.properties` and add your own signing key. Without it the APK is unsigned.
 4. Run `./gradlew :app:assembleRelease`
 
-If you publish your own version, change `applicationId` in `app/build.gradle.kts`, sign it with your own key, and put your own name and links in `about.properties`. Its `GITHUB` address is also where the app looks for new versions.
+If you publish your own version, change `applicationId` in `app/build.gradle.kts`, sign it with your own key, and put your own name and links in `about.properties`. Its `UPDATES` line is where the app looks for new versions: put your own file there, or leave it empty.
 
 ## Developer and support
 

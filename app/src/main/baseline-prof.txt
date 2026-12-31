@@ -1,0 +1,10 @@
+# The app's own pages are compiled ahead of time, so the first days after an install or update are not slower. The libraries bring rules of their own.
+Lapp/kagem/**;
+HSPLapp/kagem/ui/**->**(**)**
+HSPLapp/kagem/core/**->**(**)**
+HSPLapp/kagem/MainActivity;->**(**)**
+HSPLapp/kagem/engine/Engine;->**(**)**
+HSPLapp/kagem/engine/Tmdb;->**(**)**
+HSPLapp/kagem/engine/TmdbFeed;->**(**)**
+HSPLcoil/**->**(**)**
+HSPLkotlinx/collections/immutable/**->**(**)**

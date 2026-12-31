@@ -1,0 +1,4 @@
+<resources>
+  <!-- The film begins in the dark, so Android's own first screen is dark and empty before it. -->
+  <style name="Film" parent="Kage"><item name="android:windowSplashScreenBackground">#000000</item><item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item></style>
+</resources>

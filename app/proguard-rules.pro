@@ -1,0 +1,18 @@
+-dontobfuscate
+-dontwarn **
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+# Extensions call these by name.
+-keep class com.lagradost.** { *; }
+-keep class kotlin.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-keep class kotlinx.serialization.** { *; }
+-keep class okhttp3.** { public protected *; }
+-keep class okio.** { public protected *; }
+-keep class org.jsoup.** { public protected *; }
+-keep class com.fasterxml.jackson.** { *; }
+-keep class com.google.gson.** { public protected *; }
+-keep class org.mozilla.javascript.** { *; }
+-keep class io.ktor.http.** { public *; }
+-keep class org.schabi.newpipe.** { public *; }
+-keep class me.xdrop.** { *; }
+-keep class org.conscrypt.** { *; }

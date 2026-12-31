@@ -1,0 +1,4 @@
+Kage Lite. GPL-3.0 (see LICENSE).
+Uses the CloudStream library (GPL-3.0, github.com/recloudstream/cloudstream).
+Classes under com/lagradost keep CloudStream's names because its extensions call them by name.
+This product uses the TMDB API but is not endorsed or certified by TMDB.

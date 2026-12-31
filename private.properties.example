@@ -1,0 +1,7 @@
+# Copy to private.properties (git ignores it) and fill in what you want. Everything is optional.
+# Free key: https://www.themoviedb.org/settings/api . Without it the home page runs from your extensions only.
+TMDB_KEY=
+# CloudStream repositories added at the first start: link, a space, its name; "|" between them. Example: https://site/a.json First|https://site/b.json Second
+STARTER_REPOS=
+# Extensions installed at the first start, in order: repository number (from 0), a colon, internalName. Example: 0:First|0:Second|1:Third
+STARTER_LIST=

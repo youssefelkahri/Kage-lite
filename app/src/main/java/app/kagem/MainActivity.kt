@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
   override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean { app.kagem.engine.Engine.touched = e.eventTime; return super.dispatchTouchEvent(e) }
   override fun dispatchKeyEvent(e: KeyEvent): Boolean = reveal(e).let { app.kagem.engine.Engine.touched = e.eventTime; false } || film(e) || Device.tv && Remote.key(e) || super.dispatchKeyEvent(e)
   override fun onResume() { super.onResume(); CommonActivity.activity = this }
+  override fun onStart() { super.onStart(); if (Prefs.setup) app.kagem.engine.Update.peek() }
   override fun onStop() { super.onStop(); Nav.pause() }
   override fun onDestroy() { if (isFinishing) Nav.reset(); super.onDestroy() }
 }

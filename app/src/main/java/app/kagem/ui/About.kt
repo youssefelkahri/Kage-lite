@@ -10,6 +10,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.kagem.BuildConfig
 import app.kagem.R
+import app.kagem.engine.Update
 import com.lagradost.cloudstream3.CommonActivity
 
 /** Kept left to right inside Arabic words. */
@@ -62,6 +67,30 @@ private val LINKS = listOf(CHANNEL, Link("github", BuildConfig.GITHUB, BuildConf
   }
 }
 
+/** A new version: what it brings, then the download, then Android's own question. The remote starts on "later", like every question. */
+@Composable internal fun Newer() = Box(Modifier.fillMaxSize().background(Color(0xB3000000)).clickable(null, null, onClick = {})) {
+  val n = Update.news ?: return@Box; val step = Update.step; val tv = LocalUi.current.tv; val rtl = isRtl()
+  val loading = step == Update.Step.Loading || step == Update.Step.Installing // One button then.
+  val go = when (step) { Update.Step.Ready -> L.installIt; Update.Step.Failed -> L.retry; else -> L.updateIt }
+  var c by remember { mutableIntStateOf(0) }
+  androidx.activity.compose.BackHandler { Update.later() }
+  OnRemote(over = true) { g, _ -> when (g) { Go.Left, Go.Right -> if (!loading) c = (c + g.step(rtl)).coerceIn(0, 1); Go.Ok -> if (loading || c == 0) Update.later() else { c = 0; Update.get() }; else -> {} }; true }
+  Column((if (tv) Modifier.align(Alignment.Center).width(100.u).clip(round()) else Modifier.align(Alignment.BottomCenter).widthIn(max = 110.u).fillMaxWidth().clip(RoundedCornerShape(topStart = 5.u, topEnd = 5.u))).background(Ink.card).then(if (tv) Modifier else Modifier.navigationBarsPadding()).padding(7.u), Arrangement.spacedBy(2.2.u)) {
+    Sect("${L.newV} \u2066${n.version}\u2069")
+    Small("${L.youHave} \u2066${BuildConfig.VERSION_NAME}\u2069" + if (n.size > 0) " · \u2066${"%.1f".format(java.util.Locale.US, n.size / 1e6)}\u2069 ${L.mb}" else "")
+    when (step) {
+      Update.Step.Loading -> { T("${L.loadingV} \u2066${(Update.part * 100).toInt()}%\u2069", body, Ink.soft, modifier = Modifier.padding(top = 1.4.u)); Box(Modifier.fillMaxWidth().height(1.2.u).clip(round()).background(Ink.high)) { Box(Modifier.fillMaxWidth(Update.part).fillMaxHeight().background(Ink.accent)) } }
+      Update.Step.Installing -> { T(L.puttingV, body, Ink.soft, lines = 3, modifier = Modifier.padding(top = 1.4.u)); Busy(Modifier.size(pick(6, 5).u)) }
+      Update.Step.Ready -> T(L.readyV, body, Ink.soft, lines = 4, modifier = Modifier.padding(top = 1.4.u))
+      Update.Step.Failed -> T(L.badV, body, Ink.bad, lines = 3, modifier = Modifier.padding(top = 1.4.u))
+      else -> n.notes.forEach { Row(horizontalArrangement = Arrangement.spacedBy(2.2.u)) { T("•", body, Ink.accentText); T(it, body, Ink.soft, lines = 2) } }
+    }
+    val no = if (step == Update.Step.Loading) L.cancel1 else L.tgLater
+    if (tv) Row(Modifier.padding(top = 2.2.u), Arrangement.spacedBy(3.2.u)) { Act(no, null, loading || c == 0); if (!loading) Act(go, null, c == 1) }
+    else { if (!loading) Btn(go, false, main = true, modifier = Modifier.padding(top = 2.2.u).fillMaxWidth()) { Update.get() }; Btn(no, false, modifier = Modifier.fillMaxWidth()) { Update.later() } }
+  }
+}
+
 /** The app itself: its channel, who makes it, what it is built on. */
 class AboutPage : Page() {
   private val st = PadState()
@@ -69,7 +98,7 @@ class AboutPage : Page() {
   private fun place(l: Link) = when { l.key == "channel" -> handle; l.key == "github" -> "GitHub"; "paypal" in l.url -> "PayPal"; "ko-fi" in l.url -> "Ko-fi"; else -> "" }
   private fun link(l: Link, tv: Boolean) = row(l.key, l.name, place(l), more = !tv) { if (tv && l.code != null) CommonActivity.showToast(L.scan, 0) else visit(l.url) }
   private fun lines(tv: Boolean) = LINKS.filter { it === CHANNEL }.map { link(it, tv) } + listOfNotNull(if (BuildConfig.MAKER.isEmpty()) null else row("maker", L.maker, BuildConfig.MAKER) {}) + LINKS.filter { it !== CHANNEL }.map { link(it, tv) } +
-    listOf(row("libs", L.libs, "GPL-3.0", more = true) { Nav.open(LibsPage()) }, row("version", L.version, BuildConfig.VERSION_NAME) {})
+    listOf(row("libs", L.libs, "GPL-3.0", more = true) { Nav.open(LibsPage()) }, row("version", L.version, BuildConfig.VERSION_NAME) {}) + listOfNotNull(if (Update.place.isEmpty()) null else row("update", L.lookV, if (Update.step == Update.Step.Looking) "…" else Update.news?.version.orEmpty()) { Update.ask() })
   /** The square follows the remote, and stays on the last link it stood on. */
   @Composable private fun Square() { val l = LINKS.firstOrNull { it.key == st.at }?.also { last = it } ?: last; if (l?.code != null) Column(horizontalAlignment = Alignment.CenterHorizontally) { Code(l, 38.0); T(if (l.key.startsWith("support")) "${l.name} \u2066(${place(l)})\u2069" else l.name, body, modifier = Modifier.padding(top = 2.2.u)); T(L.scan, fine, Ink.dim) } }
   private var last = LINKS.firstOrNull()

@@ -68,13 +68,13 @@ object Remote {
 }
 
 @Composable fun OnRemote(on: Boolean = true, over: Boolean = false, f: (Go, Int) -> Boolean) {
-  if (!LocalUi.current.tv || !on || !LocalFront.current || !over && Nav.telling) return
+  if (!LocalUi.current.tv || !on || !LocalFront.current || !over && Nav.covered) return
   val now by rememberUpdatedState(f)
   DisposableEffect(Unit) { val sink: (Go, Int) -> Boolean = { g, n -> now(g, n) }; Remote.add(sink); onDispose { Remote.drop(sink) } }
 }
 
 /** The Back key for the page in front. */
-@Composable fun OnBack(on: Boolean = true, f: () -> Unit) = androidx.activity.compose.BackHandler(on && LocalFront.current && !Nav.telling, f)
+@Composable fun OnBack(on: Boolean = true, f: () -> Unit) = androidx.activity.compose.BackHandler(on && LocalFront.current && !Nav.covered, f)
 
 /** Runs only while its page is in front. It is a piece of its own, so stepping behind another page redraws nothing. */
 @Composable fun WhileFront(a: Any?, b: Any? = null, c: Any? = null, f: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) { if (LocalFront.current) LaunchedEffect(a, b, c, f) }

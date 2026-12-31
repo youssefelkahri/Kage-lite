@@ -37,11 +37,13 @@ object Prefs {
   var introSound by Pref("introSound", true)
   /** The channel is still to be told of: only after the first steps of a new install, and once. */
   var tell by Pref("tell", false)
+  /** The new version the user put off, and the day he did. */
+  var later by Pref("later", "")
   var lastHero by Pref("hero", "")
 
   /** Everything but what belongs to one device. */
   fun dump() = sp.all.filterKeys { it !in OWN }
-  private val OWN = setOf("device", "extAt", "setup", "tell", "starter", "starterGot")
+  private val OWN = setOf("device", "extAt", "setup", "tell", "later", "starter", "starterGot")
   fun restore(m: Map<String, Any>) {
     sp.edit().apply { m.forEach { (k, v) -> if (k !in OWN) when (v) { is Boolean -> putBoolean(k, v); is Int -> putInt(k, v); is String -> putString(k, v) } } }.commit()
     all.forEach { it.read() }

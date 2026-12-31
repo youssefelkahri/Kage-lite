@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import app.kagem.core.Prefs
 import app.kagem.BuildConfig
+import app.kagem.engine.Update
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,12 @@ object Nav {
   /** The first steps end here. */
   fun begin() { Prefs.setup = true; Prefs.tell = true; reset() }
   /** The word about the channel stands over the home page, and the page under it hears neither the remote nor Back. */
-  val telling get() = Prefs.tell && BuildConfig.CHANNEL.isNotEmpty() && stack.size == 1 && stack[0] is HomePage
+  val telling get() = Prefs.tell && BuildConfig.CHANNEL.isNotEmpty() && atHome
+  private val atHome get() = stack.size == 1 && stack[0] is HomePage
+  /** A new version is told over the home page, or wherever the user asked for it. */
+  private val updating get() = Update.shown && (Update.asked || atHome) && !telling
+  /** Something stands over the page: only that hears the remote and Back. */
+  val covered get() = telling || updating
 
   fun open(p: Page) { stack.lastOrNull()?.pause(); come = if (stack.isEmpty()) 1f else 0f; stack += p }
   fun title(i: Item, resume: Watch? = null, go: Boolean = false) = open(TitlePage(i, resume, go))
@@ -88,7 +94,7 @@ object Nav {
     val under = stack.getOrNull(stack.size - 2)?.takeIf { it.keep }
     // One call place for both, so a page that steps back or forward stays the same composition.
     for (p in listOfNotNull(under, top)) key(p) { Frame(p, p === top) }
-    if (telling) Join { Prefs.tell = false }
+    if (telling) Join { Prefs.tell = false } else if (updating) Newer()
   }
 
   /** One page on its own layer. The one behind is drawn only until the one in front covers it, and nothing reaches it. */
